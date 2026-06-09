@@ -1,0 +1,983 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!doctype html>
+<html lang="en" class="h-full w-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Engineer Diary</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Manrope:wght@400;600;700;800&display=swap');
+
+    html,
+    body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+    }
+
+    body {
+      font-family: "Manrope", sans-serif;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      height: 100%;
+      width: 100%;
+      overflow: auto;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(238, 118, 36, 0.18), transparent 30%),
+        radial-gradient(circle at 90% 10%, rgba(7, 50, 73, 0.16), transparent 28%),
+        linear-gradient(135deg, #f7f3ea 0%, #eef4f3 52%, #f8ede2 100%);
+      color: #12212b;
+    }
+
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      height: 100%;
+      width: 100%;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.98), rgba(255, 247, 235, 0.94) 38%, rgba(231, 241, 239, 0.98) 100%);
+      transition: opacity 700ms ease, visibility 700ms ease;
+    }
+
+    .splash-screen.hidden-splash {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-card {
+      width: min(92%, 520px);
+      text-align: center;
+      padding: 34px 28px 40px;
+      border-radius: 34px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(18, 33, 43, 0.1);
+      box-shadow: 0 28px 80px rgba(18, 33, 43, 0.16);
+      backdrop-filter: blur(18px);
+      animation: riseIn 850ms ease both;
+    }
+
+    @keyframes riseIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .logo-ring {
+      width: 190px;
+      height: 190px;
+      margin: 0 auto 26px;
+      border-radius: 999px;
+      padding: 9px;
+      background: conic-gradient(from 180deg, #ee7624, #073249, #ee7624);
+      box-shadow: 0 18px 50px rgba(238, 118, 36, 0.25);
+    }
+
+    .logo-ring img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 999px;
+      object-fit: cover;
+      background: #ffffff;
+      border: 6px solid #ffffff;
+    }
+
+    .brand-title {
+      font-family: "Archivo Black", sans-serif;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      color: #073249;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .brand-subtitle {
+      letter-spacing: 0.34em;
+      color: #ee7624;
+      font-weight: 800;
+      margin-top: 14px;
+    }
+
+    .main-view {
+      min-height: 100%;
+      width: 100%;
+      padding: 32px 18px;
+      display: none;
+    }
+
+    .main-view.active {
+      display: block;
+      animation: fadeUp 520ms ease both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .dashboard-card {
+      width: min(100%, 900px);
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(18, 33, 43, 0.12);
+      box-shadow: 0 24px 70px rgba(18, 33, 43, 0.13);
+      border-radius: 32px;
+      overflow: hidden;
+      backdrop-filter: blur(18px);
+    }
+
+    .dashboard-header {
+      padding: 30px 26px 24px;
+      text-align: center;
+      background:
+        linear-gradient(120deg, rgba(7, 50, 73, 0.96), rgba(10, 76, 91, 0.94)),
+        repeating-linear-gradient(45deg, rgba(255,255,255,.08) 0 1px, transparent 1px 12px);
+      color: #fffaf2;
+      position: relative;
+    }
+
+    .dashboard-header::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -12px;
+      width: 68px;
+      height: 24px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: #ee7624;
+      box-shadow: 0 8px 20px rgba(238, 118, 36, 0.35);
+    }
+
+    .dashboard-title {
+      font-family: "Archivo Black", sans-serif;
+      letter-spacing: 0.08em;
+      margin: 0;
+    }
+
+    .diary-area {
+      padding: 38px 26px 28px;
+    }
+
+    .diary-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .diary-item {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: #fffaf2;
+      border: 1px solid rgba(18, 33, 43, 0.1);
+      color: #12212b;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .diary-item:hover,
+    .diary-item:focus-visible {
+      transform: translateY(-2px);
+      border-color: rgba(238, 118, 36, 0.55);
+      box-shadow: 0 12px 24px rgba(18, 33, 43, 0.1);
+      outline: none;
+    }
+
+    .diary-number {
+      flex: 0 0 auto;
+      min-width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #073249;
+      color: #fffaf2;
+      font-weight: 800;
+    }
+
+    .diary-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .diary-name {
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .sub-list {
+      margin: 10px 0 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 5px;
+      color: rgba(18, 33, 43, 0.78);
+      font-weight: 700;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 28px;
+    }
+
+    .primary-button,
+    .secondary-button,
+    .ghost-button,
+    .danger-button {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 20px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+    }
+
+    .primary-button {
+      background: #ee7624;
+      color: #fffaf2;
+      box-shadow: 0 12px 26px rgba(238, 118, 36, 0.3);
+    }
+
+    .secondary-button {
+      background: #073249;
+      color: #fffaf2;
+      box-shadow: 0 12px 26px rgba(7, 50, 73, 0.24);
+    }
+
+    .ghost-button {
+      background: rgba(7, 50, 73, 0.08);
+      color: #073249;
+    }
+
+    .danger-button {
+      background: #b42318;
+      color: #fffaf2;
+      box-shadow: 0 12px 26px rgba(180, 35, 24, 0.22);
+    }
+
+    .primary-button:hover,
+    .secondary-button:hover,
+    .ghost-button:hover,
+    .danger-button:hover,
+    .primary-button:focus-visible,
+    .secondary-button:focus-visible,
+    .ghost-button:focus-visible,
+    .danger-button:focus-visible {
+      transform: translateY(-2px);
+      outline: 3px solid rgba(238, 118, 36, 0.28);
+      outline-offset: 3px;
+    }
+
+    .detail-view {
+      min-height: 100%;
+      width: 100%;
+      padding: 24px;
+      display: none;
+    }
+
+    .detail-view.active {
+      display: block;
+      animation: fadeUp 420ms ease both;
+    }
+
+    .detail-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      width: min(100%, 1100px);
+      margin: 0 auto;
+    }
+
+    .detail-title {
+      font-family: "Archivo Black", sans-serif;
+      color: #073249;
+      letter-spacing: 0.03em;
+      margin: 0;
+      text-align: left;
+    }
+
+    .detail-panel {
+      width: min(100%, 1100px);
+      margin: 22px auto 0;
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid rgba(18, 33, 43, 0.12);
+      box-shadow: 0 24px 70px rgba(18, 33, 43, 0.13);
+      padding: 34px;
+    }
+
+    .detail-panel p {
+      margin: 0;
+      color: rgba(18, 33, 43, 0.75);
+      line-height: 1.7;
+      font-weight: 600;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(7, 50, 73, 0.42);
+      backdrop-filter: blur(10px);
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(100%, 470px);
+      border-radius: 28px;
+      background: #fffaf2;
+      border: 1px solid rgba(18, 33, 43, 0.12);
+      box-shadow: 0 28px 90px rgba(7, 50, 73, 0.3);
+      padding: 24px;
+      animation: modalIn 240ms ease both;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: scale(0.97) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-weight: 900;
+      color: #073249;
+    }
+
+    .modal-text {
+      margin: 0 0 18px;
+      color: rgba(18, 33, 43, 0.72);
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    .form-field {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .form-field label {
+      font-weight: 800;
+      color: #12212b;
+    }
+
+    .form-field input,
+    .form-field select {
+      width: 100%;
+      border: 1px solid rgba(18, 33, 43, 0.18);
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 13px 14px;
+      color: #12212b;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus {
+      border-color: #ee7624;
+      box-shadow: 0 0 0 4px rgba(238, 118, 36, 0.18);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .inline-message {
+      min-height: 22px;
+      margin-top: 8px;
+      font-weight: 800;
+      color: #b42318;
+    }
+
+    .success-message {
+      color: #10734f;
+    }
+
+    @media (max-width: 640px) {
+      .splash-card {
+        padding: 28px 18px 32px;
+        border-radius: 28px;
+      }
+
+      .logo-ring {
+        width: 150px;
+        height: 150px;
+      }
+
+      .dashboard-header {
+        padding: 26px 18px 22px;
+      }
+
+      .diary-area {
+        padding: 34px 16px 22px;
+      }
+
+      .diary-item {
+        padding: 14px;
+        border-radius: 17px;
+      }
+
+      .detail-view {
+        padding: 18px;
+      }
+
+      .detail-top {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .detail-panel {
+        padding: 24px 18px;
+        border-radius: 24px;
+      }
+
+      .modal-card {
+        padding: 20px;
+      }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ <script src="/_sdk/telemetry_sdk.js"></script></head>
+ <body class="h-full w-full">
+  <div class="app-shell" id="appShell">
+   <section class="splash-screen" id="splashScreen" aria-label="Intro screen">
+    <div class="splash-card">
+     <div class="logo-ring">
+      <img src="https://i.postimg.cc/sXY15DPq/Orange-Simple-Engineering-Company-Logo-. -0000.png" alt="Engineer Diary logo" loading="lazy" onerror="this.style.background='#f3e2ce'; this.alt='Logo unavailable';">
+     </div>
+     <h1 class="brand-title" id="mainTitle">ENGINEER DIARY</h1>
+     <p class="brand-subtitle" id="subtitle">CAMPUS FLOW</p>
+    </div>
+   </section>
+   <main class="main-view" id="dashboardView">
+    <section class="dashboard-card" aria-labelledby="dashboardTitle">
+     <header class="dashboard-header">
+      <h2 class="dashboard-title" id="dashboardTitle">STUDENT DIARY</h2>
+     </header>
+     <div class="diary-area">
+      <ol class="diary-list" id="diaryList" aria-label="Student diary list"></ol>
+      <div class="action-row" aria-label="Diary actions">
+       <button class="primary-button" type="button" id="addDiaryButton"> <i data-lucide="plus"></i> <span id="addButtonText">Add Diary</span> </button> <button class="secondary-button" type="button" id="deleteDiaryButton"> <i data-lucide="trash-2"></i> <span id="deleteButtonText">Delete Diary</span> </button>
+      </div>
+     </div>
+    </section>
+   </main>
+   <section class="detail-view" id="detailView" aria-label="Diary detail page">
+    <div class="detail-top">
+     <h2 class="detail-title" id="detailTitle">Diary Name</h2><button class="ghost-button" type="button" id="backButton"> <i data-lucide="arrow-left"></i> Back to Diary </button>
+    </div>
+    <div class="detail-panel">
+     <p>This diary section is ready for your notes, plans, and student records. Use the back button to return to the full diary list.</p>
+    </div>
+   </section>
+  </div>
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+   <div class="modal-card">
+    <h2 class="modal-title" id="modalTitle">Password Required</h2>
+    <p class="modal-text" id="modalText">Enter the password to continue.</p>
+    <form id="modalForm">
+     <div class="form-field" id="passwordField">
+      <label for="passwordInput">Password</label> <input id="passwordInput" type="password" autocomplete="off" placeholder="Enter password">
+     </div>
+     <div class="form-field" id="diaryNameField" style="display: none;">
+      <label for="diaryNameInput">Diary Name</label> <input id="diaryNameInput" type="text" autocomplete="off" placeholder="Type diary name">
+     </div>
+     <div class="form-field" id="deleteSelectField" style="display: none;">
+      <label for="deleteSelect">Select Diary</label> <select id="deleteSelect"></select>
+     </div>
+     <div class="inline-message" id="modalMessage" aria-live="polite"></div>
+     <div class="modal-actions">
+      <button class="ghost-button" type="button" id="cancelModalButton">Cancel</button> <button class="primary-button" type="submit" id="modalSubmitButton">Continue</button>
+     </div>
+    </form>
+   </div>
+  </div>
+  <script>
+    const PASSWORD = "75575718";
+    const STORAGE_KEY = "engineer_diary_custom_items";
+
+    const defaultConfig = {
+      background_color: "#f7f3ea",
+      surface_color: "#fffaf2",
+      text_color: "#12212b",
+      primary_action_color: "#ee7624",
+      secondary_action_color: "#073249",
+      font_family: "Manrope",
+      font_size: 16,
+      main_title: "ENGINEER DIARY",
+      subtitle: "CAMPUS FLOW",
+      dashboard_title: "STUDENT DIARY",
+      add_button_text: "Add Diary",
+      delete_button_text: "Delete Diary"
+    };
+
+    const baseDiaries = [
+      { id: "default-1", name: "DAILY ROUTINE", fixedNumber: 1, subitems: [] },
+      { id: "default-2", name: "PERSONAL INFORMATION", fixedNumber: 2, subitems: [] },
+      { id: "default-3", name: "COLLEGE TIME TABLE", fixedNumber: 3, subitems: [] },
+      { id: "default-4", name: "COLLEGE ATTENDANCE MANAGEMENT", fixedNumber: 4, subitems: [] },
+      { id: "default-5", name: "ACCOUNT MANAGEMENT", fixedNumber: 5, subitems: ["COLLEGE FEES", "EXPENSES"] },
+      { id: "default-6", name: "ASSIGNMENTS AND OTHER WORKS", fixedNumber: 6, subitems: [] },
+      { id: "default-7", name: "SEM WISE INFORMATION", fixedNumber: 7, subitems: [] },
+      { id: "default-8", name: "EXAMS", fixedNumber: 8, subitems: [] },
+      { id: "default-9", name: "RESUME", fixedNumber: 9, subitems: [] }
+    ];
+
+    let currentMode = "add";
+    let passwordAccepted = false;
+
+    const splashScreen = document.getElementById("splashScreen");
+    const dashboardView = document.getElementById("dashboardView");
+    const detailView = document.getElementById("detailView");
+    const diaryList = document.getElementById("diaryList");
+    const detailTitle = document.getElementById("detailTitle");
+
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalText = document.getElementById("modalText");
+    const modalForm = document.getElementById("modalForm");
+    const passwordField = document.getElementById("passwordField");
+    const passwordInput = document.getElementById("passwordInput");
+    const diaryNameField = document.getElementById("diaryNameField");
+    const diaryNameInput = document.getElementById("diaryNameInput");
+    const deleteSelectField = document.getElementById("deleteSelectField");
+    const deleteSelect = document.getElementById("deleteSelect");
+    const modalMessage = document.getElementById("modalMessage");
+    const modalSubmitButton = document.getElementById("modalSubmitButton");
+
+    function getCustomDiaries() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        const parsed = stored ? JSON.parse(stored) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCustomDiaries(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function getAllDiaries() {
+      return [...baseDiaries, ...getCustomDiaries()];
+    }
+
+    function renderDiaries() {
+      diaryList.innerHTML = "";
+
+      getAllDiaries().forEach((item, index) => {
+        const li = document.createElement("li");
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "diary-item";
+        button.setAttribute("aria-label", `Open ${item.name}`);
+        
+        // Check if the clicked diary is EXAMS and route to your link directly
+        button.addEventListener("click", () => {
+          if (item.name === "EXAMS") {
+            window.open("https://kushu.my.canva.site/engineer-exam-life", "_blank");
+          } else {
+            openDetail(item.name);
+          }
+        });
+
+        const number = document.createElement("span");
+        number.className = "diary-number";
+        number.textContent = item.fixedNumber || index + 1;
+
+        const content = document.createElement("span");
+        content.className = "diary-content";
+
+        const name = document.createElement("span");
+        name.className = "diary-name";
+        name.textContent = item.name;
+        content.appendChild(name);
+
+        if (item.subitems && item.subitems.length) {
+          const subList = document.createElement("ol");
+          subList.className = "sub-list";
+          subList.type = "A";
+
+          item.subitems.forEach((subitem) => {
+            const subLi = document.createElement("li");
+            subLi.textContent = subitem;
+            subList.appendChild(subLi);
+          });
+
+          content.appendChild(subList);
+        }
+
+        button.appendChild(number);
+        button.appendChild(content);
+        li.appendChild(button);
+        diaryList.appendChild(li);
+      });
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    function openDetail(name) {
+      detailTitle.textContent = name;
+      dashboardView.classList.remove("active");
+      detailView.classList.add("active");
+    }
+
+    function openDashboard() {
+      detailView.classList.remove("active");
+      dashboardView.classList.add("active");
+    }
+
+    function openModal(mode) {
+      currentMode = mode;
+      passwordAccepted = false;
+
+      modalMessage.textContent = "";
+      modalMessage.classList.remove("success-message");
+      passwordInput.value = "";
+      diaryNameInput.value = "";
+
+      passwordField.style.display = "grid";
+      diaryNameField.style.display = "none";
+      deleteSelectField.style.display = "none";
+
+      modalTitle.textContent = "Password Required";
+      modalText.textContent = mode === "add"
+        ? "Enter the password to add a new diary."
+        : "Enter the password to delete a diary.";
+      modalSubmitButton.textContent = "Continue";
+      modalSubmitButton.className = "primary-button";
+
+      modalBackdrop.classList.add("active");
+      setTimeout(() => passwordInput.focus(), 50);
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("active");
+    }
+
+    function showAddStep() {
+      passwordAccepted = true;
+      passwordField.style.display = "none";
+      diaryNameField.style.display = "grid";
+      deleteSelectField.style.display = "none";
+      modalTitle.textContent = "Add New Diary";
+      modalText.textContent = `The next diary number will be ${getAllDiaries().length + 1}.`;
+      modalSubmitButton.textContent = "Save";
+      modalMessage.textContent = "";
+      diaryNameInput.focus();
+    }
+
+    function showDeleteStep() {
+      passwordAccepted = true;
+      passwordField.style.display = "none";
+      diaryNameField.style.display = "none";
+      deleteSelectField.style.display = "grid";
+      modalTitle.textContent = "Delete Diary";
+      modalText.textContent = "Choose a custom diary to remove. Default diary items are protected.";
+      modalSubmitButton.textContent = "Delete";
+      modalSubmitButton.className = "danger-button";
+      modalMessage.textContent = "";
+
+      const customItems = getCustomDiaries();
+      deleteSelect.innerHTML = "";
+      deleteSelect.value = "";
+
+      if (!customItems.length) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "No custom diaries available";
+        deleteSelect.appendChild(option);
+        modalSubmitButton.disabled = true;
+        modalSubmitButton.style.opacity = "0.55";
+      } else {
+        modalSubmitButton.disabled = false;
+        modalSubmitButton.style.opacity = "1";
+        const emptyOption = document.createElement("option");
+        emptyOption.value = "";
+        emptyOption.textContent = "-- Select a diary --";
+        deleteSelect.appendChild(emptyOption);
+        customItems.forEach((item, index) => {
+          const option = document.createElement("option");
+          option.value = item.id;
+          option.textContent = `${baseDiaries.length + index + 1}. ${item.name}`;
+          deleteSelect.appendChild(option);
+        });
+      }
+
+      deleteSelect.focus();
+    }
+
+    modalForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      if (!passwordAccepted) {
+        if (passwordInput.value.trim() !== PASSWORD) {
+          modalMessage.textContent = "Incorrect password. Please try again.";
+          passwordInput.focus();
+          return;
+        }
+
+        if (currentMode === "add") {
+          showAddStep();
+        } else {
+          showDeleteStep();
+        }
+        return;
+      }
+
+      if (currentMode === "add") {
+        const name = diaryNameInput.value.trim();
+
+        if (!name) {
+          modalMessage.textContent = "Please enter a diary name.";
+          diaryNameInput.focus();
+          return;
+        }
+
+        const customItems = getCustomDiaries();
+        customItems.push({
+          id: `custom-${Date.now()}`,
+          name: name.toUpperCase(),
+          subitems: []
+        });
+
+        saveCustomDiaries(customItems);
+        renderDiaries();
+        modalMessage.textContent = "Diary saved successfully.";
+        modalMessage.classList.add("success-message");
+
+        setTimeout(closeModal, 550);
+      }
+
+      if (currentMode === "delete") {
+        const selectedId = deleteSelect.value;
+
+        if (!selectedId) {
+          modalMessage.textContent = "Please select a diary to delete.";
+          return;
+        }
+
+        const updatedItems = getCustomDiaries().filter((item) => item.id !== selectedId);
+        saveCustomDiaries(updatedItems);
+        renderDiaries();
+        modalMessage.textContent = "Diary deleted successfully.";
+        modalMessage.classList.add("success-message");
+
+        setTimeout(closeModal, 550);
+      }
+    });
+
+    document.getElementById("addDiaryButton").addEventListener("click", () => openModal("add"));
+    document.getElementById("deleteDiaryButton").addEventListener("click", () => openModal("delete"));
+    document.getElementById("cancelModalButton").addEventListener("click", closeModal);
+    document.getElementById("backButton").addEventListener("click", openDashboard);
+
+    modalBackdrop.addEventListener("click", (event) => {
+      if (event.target === modalBackdrop) {
+        closeModal();
+      }
+    });
+
+    setTimeout(() => {
+      splashScreen.classList.add("hidden-splash");
+      dashboardView.classList.add("active");
+    }, 5000);
+
+    function applyConfig(config) {
+      const activeConfig = {
+        ...defaultConfig,
+        ...config
+      };
+
+      const fontStack = `${activeConfig.font_family}, Manrope, sans-serif`;
+      const baseSize = Number(activeConfig.font_size) || defaultConfig.font_size;
+
+      document.body.style.fontFamily = fontStack;
+      document.getElementById("appShell").style.color = activeConfig.text_color;
+
+      document.getElementById("mainTitle").textContent = activeConfig.main_title;
+      document.getElementById("subtitle").textContent = activeConfig.subtitle;
+      document.getElementById("dashboardTitle").textContent = activeConfig.dashboard_title;
+      document.getElementById("addButtonText").textContent = activeConfig.add_button_text;
+      document.getElementById("deleteButtonText").textContent = activeConfig.delete_button_text;
+
+      document.getElementById("mainTitle").style.fontFamily = `${activeConfig.font_family}, Archivo Black, sans-serif`;
+      document.getElementById("dashboardTitle").style.fontFamily = `${activeConfig.font_family}, Archivo Black, sans-serif`;
+      document.getElementById("detailTitle").style.fontFamily = `${activeConfig.font_family}, Archivo Black, sans-serif`;
+
+      document.getElementById("mainTitle").style.fontSize = `${baseSize * 2.15}px`;
+      document.getElementById("subtitle").style.fontSize = `${baseSize * 0.92}px`;
+      document.getElementById("dashboardTitle").style.fontSize = `${baseSize * 1.9}px`;
+      document.getElementById("detailTitle").style.fontSize = `${baseSize * 1.7}px`;
+
+      document.querySelectorAll(".diary-name, .primary-button, .secondary-button, .ghost-button, .danger-button, .form-field label").forEach((element) => {
+        element.style.fontSize = `${baseSize}px`;
+      });
+
+      document.querySelectorAll(".modal-text, .detail-panel p, .sub-list").forEach((element) => {
+        element.style.fontSize = `${baseSize * 0.92}px`;
+      });
+
+      document.querySelector(".app-shell").style.background = `
+        radial-gradient(circle at 15% 15%, ${hexToRgba(activeConfig.primary_action_color, 0.18)}, transparent 30%),
+        radial-gradient(circle at 90% 10%, ${hexToRgba(activeConfig.secondary_action_color, 0.16)}, transparent 28%),
+        linear-gradient(135deg, ${activeConfig.background_color} 0%, #eef4f3 52%, #f8ede2 100%)
+      `;
+
+      document.querySelectorAll(".dashboard-card, .modal-card, .detail-panel, .splash-card").forEach((element) => {
+        element.style.backgroundColor = hexToRgba(activeConfig.surface_color, 0.86);
+      });
+
+      document.querySelectorAll(".diary-item").forEach((element) => {
+        element.style.backgroundColor = activeConfig.surface_color;
+        element.style.color = activeConfig.text_color;
+      });
+
+      document.querySelectorAll(".brand-title, .detail-title, .modal-title").forEach((element) => {
+        element.style.color = activeConfig.secondary_action_color;
+      });
+
+      document.querySelectorAll(".brand-subtitle").forEach((element) => {
+        element.style.color = activeConfig.primary_action_color;
+      });
+
+      document.querySelectorAll(".primary-button").forEach((element) => {
+        element.style.backgroundColor = activeConfig.primary_action_color;
+      });
+
+      document.querySelectorAll(".secondary-button, .diary-number").forEach((element) => {
+        element.style.backgroundColor = activeConfig.secondary_action_color;
+      });
+
+      document.querySelector(".dashboard-header").style.background = `linear-gradient(120deg, ${activeConfig.secondary_action_color}, #0a4c5b)`;
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace("#", "");
+      const bigint = parseInt(clean, 16);
+      const r = (bigint >> 16) & 255;
+      const g = (bigint >> 8) & 255;
+      const b = bigint & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          applyConfig(config);
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => window.elementSdk.setConfig({ background_color: value })
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => window.elementSdk.setConfig({ surface_color: value })
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => window.elementSdk.setConfig({ text_color: value })
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => window.elementSdk.setConfig({ primary_action_color: value })
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => window.elementSdk.setConfig({ secondary_action_color: value })
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => window.elementSdk.setConfig({ font_family: value })
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => window.elementSdk.setConfig({ font_size: value })
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["main_title", config.main_title || defaultConfig.main_title],
+          ["subtitle", config.subtitle || defaultConfig.subtitle],
+          ["dashboard_title", config.dashboard_title || defaultConfig.dashboard_title],
+          ["add_button_text", config.add_button_text || defaultConfig.add_button_text],
+          ["delete_button_text", config.delete_button_text || defaultConfig.delete_button_text]
+        ])
+      });
+    } else {
+      applyConfig(defaultConfig);
+    }
+
+    renderDiaries();
+
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a08d5e418a40afb0',t:'MTc4MDk3OTA4Mg=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
